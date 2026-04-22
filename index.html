@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Riesgo Financiero — Clinical Trials</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg-secondary: #f5f4f1;
+    --bg-tertiary: #eeece8;
+    --text-primary: #1a1a18;
+    --text-secondary: #5f5e5a;
+    --text-tertiary: #888780;
+    --border: rgba(0,0,0,0.12);
+    --border-strong: rgba(0,0,0,0.22);
+    --danger-bg: #fcebeb;
+    --danger-text: #a32d2d;
+    --warning-bg: #faeeda;
+    --warning-text: #854f0b;
+    --success-bg: #eaf3de;
+    --success-text: #3b6d11;
+    --accent: #185fa5;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1c;
+      --bg-secondary: #2a2a27;
+      --bg-tertiary: #242422;
+      --text-primary: #f0ede6;
+      --text-secondary: #b4b2a9;
+      --text-tertiary: #888780;
+      --border: rgba(255,255,255,0.1);
+      --border-strong: rgba(255,255,255,0.2);
+      --danger-bg: #3a1a1a;
+      --danger-text: #f09595;
+      --warning-bg: #2e2210;
+      --warning-text: #fac775;
+      --success-bg: #192410;
+      --success-text: #c0dd97;
+      --accent: #85b7eb;
+    }
+  }
+
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+    line-height: 1.6;
+  }
+
+  .page-wrap {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  header {
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 0.5px solid var(--border-strong);
+  }
+
+  .header-eyebrow {
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-size: 28px;
+    font-weight: normal;
+    color: var(--text-primary);
+    line-height: 1.25;
+    margin-bottom: 0.75rem;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--text-secondary);
+  }
+
+  .header-sub {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    max-width: 560px;
+  }
+
+  .card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .section-label {
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    margin-bottom: 1.25rem;
+  }
+
+  .field-group {
+    margin-bottom: 1.25rem;
+  }
+
+  .field-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .field-label {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  select {
+    width: 100%;
+    padding: 9px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text-primary);
+    background: var(--bg-secondary);
+    border: 0.5px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23888780' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    cursor: pointer;
+  }
+
+  select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 4px;
+    background: var(--border-strong);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+  }
+
+  input[type=range]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: none;
+    cursor: pointer;
+  }
+
+  .slider-val {
+    font-family: 'Courier New', monospace;
+    font-size: 15px;
+    font-weight: bold;
+    min-width: 36px;
+    text-align: right;
+    color: var(--text-primary);
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+
+  @media (max-width: 480px) {
+    .results-grid { grid-template-columns: 1fr; }
+  }
+
+  .metric-card {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+  }
+
+  .metric-label {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    margin-bottom: 6px;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .metric-value {
+    font-size: 24px;
+    font-weight: normal;
+    font-family: 'Georgia', serif;
+    color: var(--text-primary);
+  }
+
+  .metric-value.danger { color: var(--danger-text); }
+  .metric-value.warning { color: var(--warning-text); }
+
+  .risk-section { margin-bottom: 1.25rem; }
+
+  .risk-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+  }
+
+  .risk-label-val {
+    font-weight: bold;
+    color: var(--text-primary);
+  }
+
+  .risk-bar-track {
+    height: 6px;
+    background: var(--bg-secondary);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+
+  .risk-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.5s ease, background 0.5s ease;
+  }
+
+  .risk-footer {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-tertiary);
+    font-family: 'Courier New', monospace;
+  }
+
+  .insight-box {
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .insight-box:last-child { margin-bottom: 0; }
+
+  .insight-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .insight-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dot-danger { background: var(--danger-text); }
+  .dot-warning { background: var(--warning-text); }
+  .dot-success { background: var(--success-text); }
+
+  .insight-title {
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--text-primary);
+  }
+
+  .insight-text {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  .tag-danger { background: var(--danger-bg); color: var(--danger-text); }
+  .tag-warning { background: var(--warning-bg); color: var(--warning-text); }
+  .tag-success { background: var(--success-bg); color: var(--success-text); }
+
+  .divider {
+    border: none;
+    border-top: 0.5px solid var(--border);
+    margin: 1.25rem 0;
+  }
+
+  .cta-card {
+    background: var(--bg);
+    border: 0.5px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-top: 1.5rem;
+    text-align: center;
+  }
+
+  .cta-title {
+    font-size: 18px;
+    font-weight: normal;
+    margin-bottom: 0.5rem;
+  }
+
+  .cta-sub {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 1.25rem;
+    line-height: 1.6;
+  }
+
+  .cta-btn {
+    display: inline-block;
+    padding: 11px 28px;
+    background: var(--text-primary);
+    color: var(--bg);
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity 0.15s;
+  }
+
+  .cta-btn:hover { opacity: 0.8; }
+
+  .cta-note {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    margin-top: 0.75rem;
+    font-family: 'Courier New', monospace;
+  }
+
+  footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 0.5px solid var(--border);
+    font-size: 11px;
+    color: var(--text-tertiary);
+    font-family: 'Courier New', monospace;
+    line-height: 1.8;
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <header>
+    <p class="header-eyebrow">Herramienta de diagnóstico estratégico — Clinical Trials</p>
+    <h1>Calculadora de <em>riesgo financiero</em><br>por retraso en tu estudio clínico</h1>
+    <p class="header-sub">Ingresá los parámetros de tu estudio para estimar el costo potencial de retrabajo, delays regulatorios y rondas de enmienda no planificadas. Los valores se basan en benchmarks de la industria farmacéutica internacional.</p>
+  </header>
+
+  <!-- INPUTS -->
+  <div class="card">
+    <p class="section-label">01 — Parámetros del estudio</p>
+
+    <div class="field-group">
+      <label class="field-label" for="fase">Fase del estudio <span style="color:var(--text-tertiary); font-size:11px; font-family:'Courier New',monospace;">ICH E8(R1)</span></label>
+      <select id="fase" onchange="calcular()">
+        <option value="1">Fase I — Human Pharmacology · Primera administración en humanos, seguridad y farmacocinética, n reducido (20–100)</option>
+        <option value="2" selected>Fase II — Therapeutic Exploratory · Eficacia preliminar y dosis en pacientes objetivo, n moderado (100–300)</option>
+        <option value="3">Fase III — Therapeutic Confirmatory · Confirmación de eficacia y seguridad a escala, soporte al submission regulatorio FDA/EMA, n amplio (300–3000+)</option>
+        <option value="4">Fase IV — Post Approval · Vigilancia post-comercialización, seguridad a largo plazo en población real</option>
+      </select>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="paises">Países activos en el trial</label>
+      <div class="slider-row">
+        <input type="range" min="1" max="30" value="8" step="1" id="paises" oninput="syncSlider()">
+        <span class="slider-val" id="paises-out">8</span>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="proveedor">Tipo de proveedor lingüístico actual</label>
+      <select id="proveedor" onchange="calcular()">
+        <option value="agencia_grande">Agencia global corporativa (top 5–7)</option>
+        <option value="freelance_especializado">Traductores freelance con especialización clínica</option>
+        <option value="freelance" selected>Traductores freelance sin especialización clínica</option>
+        <option value="agencia_mediana">Agencia mediana generalista</option>
+        <option value="sin_proveedor">Sin proveedor definido aún</option>
+      </select>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="poblacion">Población objetivo del estudio</label>
+      <select id="poblacion" onchange="calcular()">
+        <option value="general">Población adulta general</option>
+        <option value="baja_alfa">Baja alfabetización / contexto LATAM–África–Asia</option>
+        <option value="pediatrica">Pediátrica (pacientes menores + cuidadores)</option>
+        <option value="enfermedad_rara">Enfermedad rara (ultra-nicho)</option>
+        <option value="digital">Trial digital (eCOA / ePRO / app de paciente)</option>
+      </select>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="validacion_fuente">¿Los materiales fuente (en inglés) tienen validación de comprensión?</label>
+      <select id="validacion_fuente" onchange="calcular()">
+        <option value="no">No — se reciben y traducen sin revisión previa</option>
+        <option value="parcial">Parcial — revisión interna del equipo, sin testing externo</option>
+        <option value="si">Sí — readability testing y/o cognitive debriefing formales sobre el fuente</option>
+      </select>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="validacion_traduccion">¿Los materiales traducidos tienen validación de comprensión con pacientes reales?</label>
+      <select id="validacion_traduccion" onchange="calcular()">
+        <option value="no">No — se entregan al site sin validación post-traducción</option>
+        <option value="parcial">Parcial — back-translation o revisión por bilingüe, sin pacientes reales</option>
+        <option value="si">Sí — cognitive debriefing con la población objetivo en cada idioma (per ICH E9 / FDA PRO Guidance)</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="card">
+    <p class="section-label">02 — Estimación de riesgo financiero</p>
+
+    <div class="results-grid">
+      <div class="metric-card">
+        <p class="metric-label">Costo por día de retraso</p>
+        <p class="metric-value danger" id="costo-dia">—</p>
+      </div>
+      <div class="metric-card">
+        <p class="metric-label">Semanas de delay estimadas</p>
+        <p class="metric-value warning" id="semanas-delay">—</p>
+      </div>
+      <div class="metric-card">
+        <p class="metric-label">Costo total de riesgo estimado</p>
+        <p class="metric-value danger" id="costo-total">—</p>
+      </div>
+      <div class="metric-card">
+        <p class="metric-label">Rondas de enmienda proyectadas</p>
+        <p class="metric-value" id="enmiendas">—</p>
+      </div>
+    </div>
+
+    <div class="risk-section">
+      <div class="risk-header">
+        <span>Nivel de riesgo general</span>
+        <span class="risk-label-val" id="risk-label">—</span>
+      </div>
+      <div class="risk-bar-track">
+        <div class="risk-bar-fill" id="risk-bar" style="width:0%;"></div>
+      </div>
+      <div class="risk-footer"><span>Bajo</span><span>Crítico</span></div>
+    </div>
+  </div>
+
+  <!-- DIAGNÓSTICO -->
+  <div class="card">
+    <p class="section-label">03 — Diagnóstico por tipo de riesgo</p>
+
+    <div class="insight-box">
+      <div class="insight-header">
+        <div class="insight-dot dot-danger"></div>
+        <span class="insight-title">Riesgo científico — datos e integridad regulatoria <span class="tag tag-danger" id="tag-ciencia">Alto</span></span>
+      </div>
+      <p class="insight-text" id="txt-ciencia">—</p>
+    </div>
+
+    <div class="insight-box">
+      <div class="insight-header">
+        <div class="insight-dot dot-warning"></div>
+        <span class="insight-title">Riesgo financiero — retrasos y retrabajo <span class="tag tag-warning" id="tag-dinero">Moderado</span></span>
+      </div>
+      <p class="insight-text" id="txt-dinero">—</p>
+    </div>
+
+    <div class="insight-box">
+      <div class="insight-header">
+        <div class="insight-dot dot-success"></div>
+        <span class="insight-title">Riesgo humano — retención y comprensión del paciente <span class="tag tag-warning" id="tag-personas">Moderado</span></span>
+      </div>
+      <p class="insight-text" id="txt-personas">—</p>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta-card">
+    <p class="cta-title">¿Querés ver cómo reducir este riesgo?</p>
+    <p class="cta-sub">Ofrecemos un diagnóstico de riesgo lingüístico gratuito para tu estudio: revisamos tu ICF o documento maestro y te entregamos un informe en 48 horas con las inconsistencias detectadas y el impacto potencial en campo.</p>
+    <a class="cta-btn" href="mailto:hola@tudominio.com?subject=Diagnóstico%20de%20riesgo%20lingüístico%20—%20solicitud">Solicitar diagnóstico gratuito</a>
+    <p class="cta-note">Sin compromiso · Respuesta en 48 horas · Primer estudio sin costo</p>
+  </div>
+
+  <footer>
+    <p>Herramienta elaborada por Laura Rolfi & Mark Gibson — Alianza de Servicios en Clinical Trials.</p>
+    <p style="margin-top:0.75rem;">Las estimaciones son orientativas y varían según el protocolo, área terapéutica y geografía de cada estudio. Los valores de referencia utilizados provienen de las siguientes fuentes:</p>
+
+    <p style="margin-top:0.75rem;">[1] <strong>Tufts Center for the Study of Drug Development (Tufts CSDD), 2023.</strong> Costo directo por día de retraso: USD 55,716 (Fase III) · USD 23,737 (Fase II) · USD 14,091 (Fase IV) · USD 7,829 (Fase I). Análisis de 409 protocolos (2016–2021), ajustado a USD 2023. Publicado en <em>Therapeutic Innovation &amp; Regulatory Science</em> y citado en <em>Applied Clinical Trials</em> y <em>Contract Pharma</em>.</p>
+
+    <p style="margin-top:0.5rem;">[2] <strong>Getz K., Stergiopoulos S. et al. — Tufts CSDD, 2016 / actualización 2022.</strong> El 76% de los protocolos Fase I–IV requieren al menos una enmienda sustancial. Costo mediano por enmienda: USD 141,000 (Fase II) y USD 535,000 (Fase III). Los protocolos con enmiendas tardan en promedio 3 meses adicionales no planificados. <em>Therapeutic Innovation &amp; Regulatory Science</em>, doi: 10.1007/s43441-024-00622-9.</p>
+
+    <p style="margin-top:0.5rem;">[3] <strong>Sertkaya A. et al. — US Department of Health and Human Services (ASPE) / Medidata Solutions.</strong> Costos promedio por estudio: Fase I USD 1.4–6.6M · Fase II USD 7–19.6M · Fase III USD 11.5–52.9M. <em>Examination of Clinical Trial Costs and Barriers for Drug Development</em>, HHS/ASPE.</p>
+
+    <p style="margin-top:0.5rem;">[4] <strong>ICH E8(R1) — International Council for Harmonisation, 2021.</strong> Definición y clasificación de fases clínicas adoptada por FDA, EMA y reguladores globales. <em>General Considerations for Clinical Studies</em>.</p>
+
+    <p style="margin-top:1rem;">© 2026 · Confidencial · Uso interno y para prospección comercial.</p>
+  </footer>
+
+</div>
+
+<script>
+  function syncSlider() {
+    var v = document.getElementById('paises').value;
+    document.getElementById('paises-out').textContent = v;
+    calcular();
+  }
+
+  function fmt(n) {
+    if (n >= 1000000) return 'USD ' + (n / 1000000).toFixed(1) + 'M';
+    if (n >= 1000) return 'USD ' + Math.round(n / 1000) + 'K';
+    return 'USD ' + Math.round(n);
+  }
+
+  function calcular() {
+    var fase = parseInt(document.getElementById('fase').value);
+    var paises = parseInt(document.getElementById('paises').value);
+    var proveedor = document.getElementById('proveedor').value;
+    var poblacion = document.getElementById('poblacion').value;
+    var valFuente = document.getElementById('validacion_fuente').value;
+    var valTraduccion = document.getElementById('validacion_traduccion').value;
+
+    var costosDia = { 1: 50000, 2: 250000, 3: 1200000, 4: 120000 };
+    var costoDia = costosDia[fase];
+
+    var multProveedor = { agencia_grande: 1.1, freelance_especializado: 1.2, freelance: 1.8, agencia_mediana: 1.5, sin_proveedor: 2.2 };
+    var multPoblacion = { general: 1.0, baja_alfa: 1.5, pediatrica: 1.4, enfermedad_rara: 1.6, digital: 1.3 };
+    var multValFuente = { no: 1.4, parcial: 1.15, si: 0.85 };
+    var multValTrad = { no: 1.4, parcial: 1.1, si: 0.7 };
+    var multValidacion = multValFuente[valFuente] * multValTrad[valTraduccion];
+
+    var semanasBase = { 1: 2, 2: 4, 3: 8, 4: 3 };
+    var semanas = semanasBase[fase] * multProveedor[proveedor] * multPoblacion[poblacion] * multValidacion;
+    semanas = Math.round(semanas * 10) / 10;
+
+    var diasDelay = semanas * 7;
+    var costoTotal = Math.round(costoDia * diasDelay * (1 + (paises - 1) * 0.08));
+
+    var enmiendas = 0;
+    if (valFuente === 'no') enmiendas += 2;
+    else if (valFuente === 'parcial') enmiendas += 1;
+    if (valTraduccion === 'no') enmiendas += 2;
+    else if (valTraduccion === 'parcial') enmiendas += 1;
+    if (poblacion === 'enfermedad_rara' || poblacion === 'pediatrica') enmiendas += 1;
+    if (proveedor === 'freelance' || proveedor === 'sin_proveedor') enmiendas += 1;
+
+    var proveedorScore = (multProveedor[proveedor] - 1) * 30;
+    var validacionScore = (multValidacion - 0.49) * 22;
+    var poblacionScore = (multPoblacion[poblacion] - 1) * 28;
+    var faseScore = fase === 3 ? 20 : fase === 2 ? 10 : 0;
+    var riskScore = Math.min(100, Math.round(proveedorScore + validacionScore + poblacionScore + faseScore));
+
+    document.getElementById('costo-dia').textContent = fmt(costoDia);
+    document.getElementById('semanas-delay').textContent = semanas.toFixed(1) + ' sem';
+    document.getElementById('costo-total').textContent = fmt(costoTotal);
+    document.getElementById('enmiendas').textContent = enmiendas + ' rondas';
+
+    var barColor = riskScore < 35 ? '#639922' : riskScore < 65 ? '#BA7517' : '#A32D2D';
+    var bar = document.getElementById('risk-bar');
+    bar.style.width = riskScore + '%';
+    bar.style.background = barColor;
+
+    var riskLabels = ['Bajo', 'Moderado', 'Alto', 'Crítico'];
+    var riskIdx = riskScore < 25 ? 0 : riskScore < 50 ? 1 : riskScore < 75 ? 2 : 3;
+    document.getElementById('risk-label').textContent = riskLabels[riskIdx];
+
+    var cienciaTxts = {
+      'no-no': 'Sin validación en ninguna etapa, los errores del documento fuente se traducen y amplifican en cada idioma. Los datos PRO llegan contaminados al sponsor. FDA y EMA pueden rechazar el submission si los instrumentos no tienen evidencia de comprensión validada con la población real.',
+      'no-parcial': 'El documento fuente llega con ambigüedades no detectadas. La back-translation o revisión por bilingüe no reemplaza el cognitive debriefing con pacientes reales. Los reguladores exigen evidencia empírica de comprensión, no solo revisión lingüística.',
+      'no-si': 'El cognitive debriefing post-traducción ayuda, pero los errores conceptuales del fuente pueden persistir incluso en materiales bien traducidos. La validación del fuente es el primer paso crítico que falta.',
+      'parcial-no': 'La revisión interna del fuente es insuficiente si no hay validación de los materiales traducidos con pacientes reales. Los datos PRO en cada idioma carecen de respaldo empírico ante FDA/EMA.',
+      'parcial-parcial': 'Doble validación parcial: ningún paso tiene evidencia empírica con pacientes reales. El riesgo regulatorio persiste. Un revisor bilingüe y una revisión interna no equivalen a cognitive debriefing con la población objetivo.',
+      'parcial-si': 'Riesgo moderado: el fuente tiene revisión interna pero no testing formal. Si el documento fuente tiene ambigüedades conceptuales, el cognitive debriefing post-traducción puede detectarlas tarde y generar ciclos de re-traducción.',
+      'si-no': 'El fuente está validado, pero sin cognitive debriefing post-traducción los materiales en cada idioma carecen de evidencia regulatoria. La FDA PRO Guidance y las guías EMA exigen validación por idioma y cultura, no solo del original.',
+      'si-parcial': 'Buen punto de partida. La back-translation o revisión bilingüe no reemplaza el testing con pacientes reales en cada idioma. Para estudios multicéntricos, cada mercado necesita evidencia local de comprensión.',
+      'si-si': 'Proceso completo: validación del fuente y cognitive debriefing por idioma con la población objetivo real. Riesgo científico controlado. Los datos PRO tienen el respaldo documentado que exigen FDA y EMA para el submission regulatorio.'
+    };
+
+    var dineroTxts = {
+      agencia_grande: 'Las grandes agencias subcontratan traductores generalistas para reducir márgenes. Los errores no se detectan hasta que los materiales fallan en campo. El retrabajo en múltiples países activos escala el costo de forma silenciosa y acumulativa.',
+      freelance_especializado: 'Traductores con expertise clínico real reducen el riesgo de errores de terminología. El riesgo financiero principal es la falta de coordinación centralizada entre idiomas y la ausencia de gestión de glosarios por estudio.',
+      freelance: 'Sin coordinación centralizada ni expertise clínico, los errores de terminología se propagan entre idiomas. Cada país activo multiplica el costo de corrección. El riesgo de delay al timeline es máximo sin supervisión experta.',
+      agencia_mediana: 'Las agencias generalistas pueden carecer de expertise en poblaciones especiales y regulación clínica internacional. El costo del retrabajo depende del equipo específico asignado al protocolo, que raramente tiene formación clínica dedicada.',
+      sin_proveedor: 'Sin estrategia lingüística definida, cada idioma activo es una fuente potencial de enmiendas no presupuestadas. El costo de construir la estrategia desde cero a mitad del estudio supera ampliamente el de diseñarla desde el Momento Cero.'
+    };
+
+    var personasTxts = {
+      general: 'Población adulta general: riesgo de abandono moderado. La claridad del ICF y los materiales del estudio sigue siendo crítica para la retención sostenida a lo largo del follow-up.',
+      baja_alfa: 'Poblaciones de baja alfabetización requieren materiales diseñados para su nivel de comprensión real, no solo traducidos. Los materiales estándar generan abandono temprano y datos de baja calidad que no pasan validación regulatoria.',
+      pediatrica: 'Doble comprensión requerida: paciente menor y cuidador adulto. Sin validación diferenciada por perfil, el riesgo de mala comprensión del procedimiento y abandono prematuro es alto. La regulación FDA pediátrica (21 CFR Part 50.55) exige protecciones especiales.',
+      enfermedad_rara: 'Pacientes con enfermedades raras tienen conocimiento médico variable y alta sensibilidad al proceso. La precisión del ICF y la claridad de los PRO son críticas. El reclutamiento en estas poblaciones es difícil de recuperar si el abandono ocurre.',
+      digital: 'En trials digitales, la usabilidad cultural de la app es tan crítica como el lenguaje. Un paciente que no entiende cómo reportar síntomas en la interfaz genera datos inválidos o abandona silenciosamente sin que el site lo detecte a tiempo.'
+    };
+
+    var claveVal = valFuente + '-' + valTraduccion;
+    document.getElementById('txt-ciencia').textContent = cienciaTxts[claveVal];
+    document.getElementById('txt-dinero').textContent = dineroTxts[proveedor];
+    document.getElementById('txt-personas').textContent = personasTxts[poblacion];
+
+    var tagCiencia = document.getElementById('tag-ciencia');
+    var cRisk = (valFuente === 'si' && valTraduccion === 'si') ? 'Controlado' : (valFuente === 'no' && valTraduccion === 'no') ? 'Crítico' : (valFuente === 'no' || valTraduccion === 'no') ? 'Alto' : 'Moderado';
+    tagCiencia.textContent = cRisk;
+    tagCiencia.className = 'tag ' + (cRisk === 'Controlado' ? 'tag-success' : cRisk === 'Moderado' ? 'tag-warning' : 'tag-danger');
+
+    var tagDinero = document.getElementById('tag-dinero');
+    var dRisk = (proveedor === 'sin_proveedor' || proveedor === 'freelance') ? 'Alto' : proveedor === 'freelance_especializado' ? 'Moderado' : 'Moderado';
+    tagDinero.textContent = dRisk;
+    tagDinero.className = 'tag ' + (dRisk === 'Alto' ? 'tag-danger' : 'tag-warning');
+
+    var tagPersonas = document.getElementById('tag-personas');
+    var pRisk = (poblacion === 'general' || poblacion === 'digital') ? 'Moderado' : 'Alto';
+    tagPersonas.textContent = pRisk;
+    tagPersonas.className = 'tag ' + (pRisk === 'Alto' ? 'tag-danger' : 'tag-warning');
+  }
+
+  calcular();
+</script>
+</body>
+</html>
